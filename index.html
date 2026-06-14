@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Dativ: Präpositionen & Artikel</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#5b6ee1" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <style>
+    :root{
+      --bg:#f4f6ff;--card:#ffffff;--text:#20243a;--muted:#6b7280;--accent:#5b6ee1;--accent2:#7c3aed;--good:#169b62;--bad:#d33f49;--line:#e5e7eb;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:radial-gradient(circle at top,#eef2ff 0,#f8fafc 45%,#f4f6ff 100%);color:var(--text);min-height:100vh;padding:18px;}
+    .app{max-width:760px;margin:0 auto;}
+    header{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px;}
+    h1{font-size:24px;margin:0;line-height:1.1}.sub{font-size:13px;color:var(--muted);margin-top:5px}
+    .badge{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 11px;font-weight:700;color:var(--accent);font-size:13px;white-space:nowrap;}
+    .panel{background:rgba(255,255,255,.82);backdrop-filter:blur(10px);border:1px solid var(--line);box-shadow:0 10px 30px rgba(40,50,120,.10);border-radius:22px;padding:14px;margin-bottom:14px;}
+    .modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    button{border:0;border-radius:16px;padding:13px 14px;font-weight:800;font-size:15px;background:#fff;color:var(--text);box-shadow:0 4px 12px rgba(0,0,0,.06);cursor:pointer;transition:.15s transform,.15s box-shadow,.15s background;}
+    button:active{transform:scale(.98)}
+    button.active{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 8px 18px rgba(91,110,225,.25)}
+    .cardWrap{perspective:1000px;min-height:360px;}
+    .card{position:relative;width:100%;min-height:360px;transform-style:preserve-3d;transition:transform .45s;cursor:pointer;}
+    .card.flipped{transform:rotateY(180deg)}
+    .side{position:absolute;inset:0;backface-visibility:hidden;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:24px;box-shadow:0 14px 34px rgba(31,41,55,.12);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;}
+    .back{transform:rotateY(180deg)}
+    .task{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);font-weight:900;margin-bottom:14px;}
+    .sentence{font-size:24px;line-height:1.38;font-weight:800;margin-bottom:14px;}.hint{font-size:16px;color:var(--muted);line-height:1.45}.answer{font-size:27px;line-height:1.35;font-weight:900;color:var(--good);margin-bottom:12px}.translation{font-size:17px;line-height:1.45;color:#374151}.small{font-size:13px;color:var(--muted);margin-top:12px}.blank{display:inline-block;min-width:52px;border-bottom:3px solid var(--accent);}
+    .options{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}.opt{padding:10px 13px;border-radius:999px;background:#eef2ff;color:#26306f;font-weight:800;border:1px solid #dbe2ff;font-size:14px;}
+    .controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}.secondary{background:#fff;color:#374151}.shuffle{background:#111827;color:#fff}.progressOuter{height:10px;background:#e5e7eb;border-radius:999px;overflow:hidden;margin:12px 0 6px}.progressInner{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:999px;transition:width .2s}.counter{text-align:center;color:var(--muted);font-weight:700;font-size:13px}.footer{font-size:12px;color:var(--muted);text-align:center;margin-top:12px;line-height:1.4}.install{display:none;margin-top:10px;width:100%;background:linear-gradient(135deg,#10b981,#059669);color:#fff}.show{display:block}
+    @media (max-width:520px){body{padding:12px}.modes{grid-template-columns:1fr}h1{font-size:20px}.badge{font-size:12px;padding:7px 9px}.side{padding:18px}.sentence{font-size:21px}.answer{font-size:24px}.controls{grid-template-columns:1fr}.cardWrap,.card{min-height:390px}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div><h1>Dativ: предлоги и артикли</h1><div class="sub">Карточки для 5 класса · нажми на карточку, чтобы увидеть ответ</div></div>
+      <div class="badge" id="modeBadge">Präposition</div>
+    </header>
+
+    <section class="panel">
+      <div class="modes">
+        <button id="prepBtn" class="active">1. Подставь предлог</button>
+        <button id="artBtn">2. Подставь артикль</button>
+      </div>
+      <button id="installBtn" class="install">Установить приложение</button>
+    </section>
+
+    <div class="progressOuter"><div class="progressInner" id="progress"></div></div>
+    <div class="counter" id="counter">1 / 15</div>
+
+    <section class="cardWrap">
+      <div class="card" id="card">
+        <div class="side front">
+          <div class="task" id="taskLabel">Ergänze die Präposition</div>
+          <div class="sentence" id="frontSentence"></div>
+          <div class="hint" id="frontHint"></div>
+          <div class="options" id="options"></div>
+          <div class="small">Нажми на карточку для ответа</div>
+        </div>
+        <div class="side back">
+          <div class="task">Lösung</div>
+          <div class="answer" id="answer"></div>
+          <div class="translation" id="translation"></div>
+          <div class="small" id="grammarNote"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="controls">
+      <button class="secondary" id="prevBtn">← Назад</button>
+      <button class="shuffle" id="shuffleBtn">Перемешать</button>
+      <button class="secondary" id="nextBtn">Вперёд →</button>
+    </section>
+    <div class="footer">Подходит для GitHub Pages. Работает на телефоне и может открываться офлайн после первого запуска.</div>
+  </div>
+
+<script>
+const prepCards = [
+  {s:'Ich fahre jeden Morgen ___ dem Bus zur Schule.', a:'mit', tr:'Я каждое утро еду в школу на автобусе.', note:'mit + Dativ'},
+  {s:'Am Nachmittag gehe ich ___ meiner Freundin.', a:'zu', tr:'Днём я иду к моей подруге.', note:'zu + Dativ'},
+  {s:'Wir kommen ___ der Schule nach Hause.', a:'aus', tr:'Мы приходим домой из школы.', note:'aus + Dativ'},
+  {s:'Meine Oma wohnt ___ zwei Jahren in Berlin.', a:'seit', tr:'Моя бабушка живёт в Берлине уже два года.', note:'seit + Dativ'},
+  {s:'Am Wochenende fahren wir ___ Hamburg.', a:'nach', tr:'На выходных мы едем в Гамбург.', note:'nach + город / страна без артикля'},
+  {s:'Ich spiele gern ___ meinem Bruder Fußball.', a:'mit', tr:'Я охотно играю в футбол с моим братом.', note:'mit + Dativ'},
+  {s:'Das Geschenk ist ___ meiner Mutter.', a:'von', tr:'Подарок от моей мамы.', note:'von + Dativ'},
+  {s:'Heute übernachte ich ___ meiner Tante.', a:'bei', tr:'Сегодня я ночую у моей тёти.', note:'bei + Dativ'},
+  {s:'Nach dem Unterricht gehe ich ___ Hause.', a:'nach', tr:'После уроков я иду домой.', note:'nach Hause — устойчивое выражение'},
+  {s:'Der Junge kommt ___ der Türkei.', a:'aus', tr:'Мальчик родом из Турции.', note:'aus + Dativ'},
+  {s:'Ich lerne Deutsch ___ einem Jahr.', a:'seit', tr:'Я учу немецкий уже год.', note:'seit + Dativ'},
+  {s:'Wir essen heute ___ unseren Großeltern.', a:'bei', tr:'Сегодня мы едим у наших бабушки и дедушки.', note:'bei + Dativ'},
+  {s:'Lisa geht ___ dem Arzt, weil sie krank ist.', a:'zu', tr:'Лиза идёт к врачу, потому что она больна.', note:'zu + Dativ'},
+  {s:'Der Brief ist ___ meinem Freund.', a:'von', tr:'Письмо от моего друга.', note:'von + Dativ'},
+  {s:'Ich fahre ___ dem Fahrrad in den Park.', a:'mit', tr:'Я еду в парк на велосипеде.', note:'mit + Dativ'}
+];
+
+const artCards = [
+  {s:'Ich gehe heute mit ___ Hund (der) spazieren.', a:'dem', tr:'Сегодня я иду гулять с собакой.', note:'der Hund → mit dem Hund'},
+  {s:'Lena fährt mit ___ Fahrrad (das) zur Schule.', a:'dem', tr:'Лена едет в школу на велосипеде.', note:'das Fahrrad → mit dem Fahrrad'},
+  {s:'Wir kommen aus ___ Park (der) zurück.', a:'dem', tr:'Мы возвращаемся из парка.', note:'der Park → aus dem Park'},
+  {s:'Der Lehrer spricht mit ___ Schüler (der).', a:'dem', tr:'Учитель разговаривает с учеником.', note:'der Schüler → mit dem Schüler'},
+  {s:'Am Samstag gehen wir zu ___ Oma (die).', a:'der / zur', tr:'В субботу мы идём к бабушке.', note:'die Oma → zu der Oma / zur Oma'},
+  {s:'Max kommt aus ___ Supermarkt (der).', a:'dem', tr:'Макс выходит из супермаркета.', note:'der Supermarkt → aus dem Supermarkt'},
+  {s:'Ich spiele oft bei ___ Freund (der).', a:'dem / beim', tr:'Я часто играю у друга.', note:'der Freund → bei dem Freund / beim Freund'},
+  {s:'Seit ___ Woche (die) ist Anna krank.', a:'einer', tr:'Анна болеет уже неделю.', note:'die Woche → seit einer Woche'},
+  {s:'Die Kinder fahren nach ___ Schule (die) nach Hause.', a:'der', tr:'Дети после школы едут домой.', note:'die Schule → nach der Schule'},
+  {s:'Das Geschenk ist von ___ Vater (der).', a:'dem / vom', tr:'Подарок от отца.', note:'der Vater → von dem Vater / vom Vater'},
+  {s:'Wir essen heute bei ___ Tante (die).', a:'der', tr:'Сегодня мы едим у тёти.', note:'die Tante → bei der Tante'},
+  {s:'Paul fährt mit ___ Bus (der) ins Zentrum.', a:'dem', tr:'Пауль едет в центр на автобусе.', note:'der Bus → mit dem Bus'},
+  {s:'Ich komme gerade von ___ Arzt (der).', a:'dem / vom', tr:'Я только что от врача.', note:'der Arzt → von dem Arzt / vom Arzt'},
+  {s:'Seit ___ Monat (der) lerne ich Gitarre.', a:'einem', tr:'Я учусь играть на гитаре уже месяц.', note:'der Monat → seit einem Monat'},
+  {s:'Ich fahre zu ___ Freund (der).', a:'dem / zum', tr:'Я еду к другу.', note:'der Freund → zu dem Freund / zum Freund'}
+];
+
+let mode='prep';
+let index=0;
+let cards=[...prepCards];
+const card=document.getElementById('card');
+const frontSentence=document.getElementById('frontSentence');
+const frontHint=document.getElementById('frontHint');
+const answer=document.getElementById('answer');
+const translation=document.getElementById('translation');
+const grammarNote=document.getElementById('grammarNote');
+const counter=document.getElementById('counter');
+const progress=document.getElementById('progress');
+const options=document.getElementById('options');
+const taskLabel=document.getElementById('taskLabel');
+const modeBadge=document.getElementById('modeBadge');
+
+function render(){
+  card.classList.remove('flipped');
+  const c=cards[index];
+  frontSentence.innerHTML=c.s.replace('___','<span class="blank">&nbsp;</span>');
+  frontHint.textContent= mode==='prep' ? 'Выбери подходящий предлог: mit, nach, aus, zu, von, bei, seit.' : 'Поставь правильный артикль в Dativ.';
+  answer.textContent=c.a;
+  translation.textContent=c.tr;
+  grammarNote.textContent=c.note;
+  counter.textContent=`${index+1} / ${cards.length}`;
+  progress.style.width=`${((index+1)/cards.length)*100}%`;
+  taskLabel.textContent= mode==='prep' ? 'Ergänze die Präposition' : 'Ergänze den Artikel im Dativ';
+  modeBadge.textContent= mode==='prep' ? 'Präposition' : 'Artikel';
+  options.innerHTML='';
+  const opts = mode==='prep' ? ['mit','nach','aus','zu','von','bei','seit'] : ['dem','der','einem','einer','zum','zur','vom','beim'];
+  opts.forEach(o=>{const span=document.createElement('span');span.className='opt';span.textContent=o;options.appendChild(span);});
+}
+function setMode(m){mode=m;index=0;cards=m==='prep'?[...prepCards]:[...artCards];document.getElementById('prepBtn').classList.toggle('active',m==='prep');document.getElementById('artBtn').classList.toggle('active',m==='art');render();}
+function shuffle(){for(let i=cards.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cards[i],cards[j]]=[cards[j],cards[i]];}index=0;render();}
+card.addEventListener('click',()=>card.classList.toggle('flipped'));
+document.getElementById('prevBtn').addEventListener('click',()=>{index=(index-1+cards.length)%cards.length;render();});
+document.getElementById('nextBtn').addEventListener('click',()=>{index=(index+1)%cards.length;render();});
+document.getElementById('shuffleBtn').addEventListener('click',shuffle);
+document.getElementById('prepBtn').addEventListener('click',()=>setMode('prep'));
+document.getElementById('artBtn').addEventListener('click',()=>setMode('art'));
+
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt',(e)=>{e.preventDefault();deferredPrompt=e;document.getElementById('installBtn').classList.add('show');});
+document.getElementById('installBtn').addEventListener('click',async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;document.getElementById('installBtn').classList.remove('show');});
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));}
+render();
+</script>
+</body>
+</html>
